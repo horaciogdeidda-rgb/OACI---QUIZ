@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZ-ANEXOS-OACI</title>
+    <meta name="description" content="Evalúa tus conocimientos sobre los 19 Anexos del Convenio de Chicago de la OACI">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Biblioteca para generar PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+    <!-- ============================================
+         PANTALLA DE INTRO ANIMADA
+         ============================================ -->
+    <div id="intro-screen" class="intro-screen">
+        <div class="intro-background"></div>
+
+        <!-- Partículas flotantes -->
+        <div class="intro-particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+
+        <!-- Contenido central -->
+        <div class="intro-content">
+            <div class="intro-logo-container">
+                <img src="./assets/logo-intro.jpg" alt="OACI Quiz" class="intro-logo">
+                <div class="intro-logo-glow"></div>
+            </div>
+
+            <!-- Selector de Idioma -->
+            <div class="language-selector">
+                <button onclick="setLanguage('ar')" title="العربية" class="lang-btn">AR</button>
+                <button onclick="setLanguage('zh')" title="中文" class="lang-btn">ZH</button>
+                <button onclick="setLanguage('en')" title="English" class="lang-btn">EN</button>
+                <button onclick="setLanguage('es')" title="Español" class="lang-btn active">ES</button>
+                <button onclick="setLanguage('fr')" title="Français" class="lang-btn">FR</button>
+                <button onclick="setLanguage('ru')" title="Русский" class="lang-btn">RU</button>
+            </div>
+
+            <div class="intro-text">
+                <h1 class="intro-title" data-i18n="intro_title">Bienvenido al Comprobador de Conocimientos</h1>
+                <p class="intro-subtitle">
+                    <span data-i18n="intro_subtitle">Evalúa tu dominio de los 19 Anexos del Convenio de Chicago</span>
+                </p>
+                <p class="intro-description">
+                    <i class="fas fa-globe-americas"></i>
+                    <span data-i18n="intro_org">Organización de Aviación Civil Internacional</span>
+                </p>
+            </div>
+
+            <button id="enter-btn" class="intro-enter-btn" onclick="enterApp()">
+                <span data-i18n="intro_start">Comenzar</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+
+            <div class="intro-footer">
+                <span data-i18n="intro_footer_q">95 preguntas con escenarios reales</span>
+                <span class="separator">•</span>
+                <span data-i18n="intro_footer_c">Certificados de conocimiento</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         APP PRINCIPAL (oculta inicialmente)
+         ============================================ -->
+
+    <!-- Fondo animado -->
+    <div class="runway-bg hidden-initial"></div>
+    <div class="plane-fly-by hidden-initial"><i class="fas fa-plane"></i></div>
+
+    <!-- Luces de pista -->
+    <div class="runway-lights hidden-initial">
+        <div class="runway-light" style="left: 10%; top: 80%;"></div>
+        <div class="runway-light" style="left: 20%; top: 85%;"></div>
+        <div class="runway-light" style="left: 30%; top: 80%;"></div>
+        <div class="runway-light" style="left: 40%; top: 85%;"></div>
+        <div class="runway-light" style="left: 50%; top: 80%;"></div>
+        <div class="runway-light" style="left: 60%; top: 85%;"></div>
+        <div class="runway-light" style="left: 70%; top: 80%;"></div>
+        <div class="runway-light" style="left: 80%; top: 85%;"></div>
+        <div class="runway-light" style="left: 90%; top: 80%;"></div>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div id="app" class="app-container hidden-initial">
+        <!-- El contenido se renderiza dinámicamente -->
+    </div>
+
+    <!-- Modal de Certificado -->
+    <div id="certificate-modal" class="modal hidden">
+        <div class="modal-content certificate" id="certificate-content">
+            <!-- Marca de agua -->
+            <div class="certificate-watermark">
+                <img src="./assets/logo-intro.jpg" alt="Watermark">
+            </div>
+            <div class="certificate-header">
+                <img src="./assets/logo-intro.jpg" alt="OACI Logo" class="certificate-logo">
+                <h1 data-i18n="cert_title">CERTIFICADO DE CONOCIMIENTOS</h1>
+                <div class="certificate-subtitle" data-i18n="cert_subtitle">Organización de Aviación Civil Internacional
+                </div>
+            </div>
+            <div class="certificate-body">
+                <p class="certificate-text" data-i18n="cert_certifies">Se certifica que</p>
+                <h2 id="certificate-name" class="certificate-user-name"></h2>
+                <p class="certificate-text" data-i18n="cert_completed">ha completado satisfactoriamente el cuestionario
+                    de evaluación del</p>
+                <h3 id="certificate-annex" class="certificate-annex-name"></h3>
+                <p class="certificate-text" data-i18n="cert_score">obteniendo una calificación perfecta del
+                    <strong>100%</strong>
+                </p>
+                <div class="certificate-date">
+                    <span data-i18n="cert_date">Fecha</span>: <span id="certificate-date"></span>
+                </div>
+            </div>
+            <div class="certificate-footer">
+                <div class="certificate-seal">
+                    <i class="fas fa-award"></i>
+                </div>
+            </div>
+        </div>
+        <!-- Interfaz de Pago -->
+        <div id="payment-ui" class="certificate-actions-floating">
+            <div class="payment-info">
+                <p><i class="fas fa-lock"></i> <span data-i18n="payment_protected">Contenido Protegido</span></p>
+                <small data-i18n="payment_desc">Realiza el pago para habilitar la descarga oficial.</small>
+            </div>
+            <div class="payment-buttons-group">
+                <button id="pay-btn-main" onclick="processPayment()" class="btn btn-success">
+                    <i class="fas fa-shopping-cart"></i> <span data-i18n="payment_btn">Pagar Certificado</span>
+                </button>
+                <div id="payment-confirm-area" class="hidden" style="margin-top: 10px;">
+                    <button onclick="confirmPayment()" class="btn btn-primary">
+                        <i class="fas fa-check-circle"></i> <span data-i18n="payment_already_paid">Ya realicé el
+                            pago</span>
+                    </button>
+                </div>
+            </div>
+            <button onclick="closeCertificateModal()" class="btn btn-secondary">
+                <i class="fas fa-times"></i> <span data-i18n="common_close">Cerrar</span>
+            </button>
+        </div>
+
+        <!-- Interfaz de Descarga (Visible tras pago) -->
+        <div id="download-ui" class="certificate-actions-floating hidden">
+            <div class="payment-info success">
+                <p><i class="fas fa-check-circle"></i> <span data-i18n="payment_verified">Pago Verificado</span></p>
+                <small data-i18n="payment_verified_desc">Ya puedes descargar tu certificado oficial.</small>
+            </div>
+            <button onclick="downloadCertificatePDF()" class="btn btn-primary">
+                <i class="fas fa-file-pdf"></i> <span data-i18n="payment_download">Descargar PDF</span>
+            </button>
+            <button onclick="closeCertificateModal()" class="btn btn-secondary">
+                <i class="fas fa-times"></i> <span data-i18n="common_close">Cerrar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Progreso -->
+    <div id="progress-modal" class="modal hidden">
+        <div class="modal-content progress-modal-content" id="progress-content">
+            <div class="progress-modal-header">
+                <h2><i class="fas fa-chart-bar"></i> Mi Progreso</h2>
+                <button onclick="closeProgressModal()" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="progress-modal-body" id="progress-body">
+                <!-- Se renderiza dinámicamente -->
+            </div>
+            <div class="progress-modal-footer">
+                <button onclick="downloadProgressPDF()" class="btn btn-primary">
+                    <i class="fas fa-file-pdf"></i> Descargar Progreso PDF
+                </button>
+                <button onclick="resetUser()" class="btn-danger-sm">
+                    <i class="fas fa-user-slash"></i> Cambiar Usuario
+                </button>
+                <button onclick="closeProgressModal()" class="btn btn-secondary">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Registro de Usuario -->
+    <div id="user-modal" class="modal hidden">
+        <div class="modal-content user-form">
+            <h2><i class="fas fa-user-edit"></i> <span data-i18n="modal_user_title">Ingresa tus datos</span></h2>
+            <p data-i18n="modal_user_desc">Estos datos aparecerán en tu certificado al completar el cuestionario con
+                100%</p>
+            <form id="user-form" onsubmit="saveUserAndStart(event)">
+                <div class="form-group">
+                    <label for="user-firstname" data-i18n="modal_user_name">Nombre</label>
+                    <input type="text" id="user-firstname" required data-i18n-placeholder="modal_user_name">
+                </div>
+                <div class="form-group">
+                    <label for="user-lastname" data-i18n="modal_user_lastname">Apellido</label>
+                    <input type="text" id="user-lastname" required data-i18n-placeholder="modal_user_lastname">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-play"></i> <span data-i18n="modal_user_submit">Iniciar Cuestionario</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Información -->
+    <div id="info-modal" class="modal hidden">
+        <div class="modal-content info-modal-content">
+            <div class="modal-header">
+                <h2 id="info-modal-title" data-i18n="info_title">Acerca de esta Aplicación</h2>
+                <button onclick="closeInfoModal()" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="info-logo-area">
+                    <img src="./assets/logo-intro.jpg" alt="Logo" class="info-logo">
+                </div>
+                <p id="info-modal-desc" data-i18n="info_desc"></p>
+
+                <div class="info-details">
+                    <div class="info-detail-item">
+                        <i class="fas fa-book"></i>
+                        <span>19 Anexos OACI</span>
+                    </div>
+                    <div class="info-detail-item">
+                        <i class="fas fa-language"></i>
+                        <span>6 Idiomas Oficiales</span>
+                    </div>
+                    <div class="info-detail-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Certificación Digital</span>
+                    </div>
+                </div>
+
+                <div class="info-legal-actions">
+                    <button onclick="showTermsModal()" class="btn-legal">
+                        <i class="fas fa-file-contract"></i> <span data-i18n="btn_terms">Términos de Uso</span>
+                    </button>
+                    <button onclick="showPrivacyModal()" class="btn-legal">
+                        <i class="fas fa-shield-alt"></i> <span data-i18n="btn_privacy">Privacidad</span>
+                    </button>
+                    <button onclick="showDeveloperModal()" class="btn-legal">
+                        <i class="fas fa-code"></i> <span data-i18n="btn_developer">Desarrollador</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeInfoModal()" class="btn btn-primary" data-i18n="common_close">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Términos de Uso -->
+    <div id="terms-modal" class="modal hidden">
+        <div class="modal-content legal-modal-content">
+            <div class="modal-header">
+                <h2 data-i18n="terms_title">Términos de Uso</h2>
+                <button onclick="closeTermsModal()" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p data-i18n="terms_content"></p>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeTermsModal()" class="btn btn-secondary" data-i18n="common_close">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Privacidad -->
+    <div id="privacy-modal" class="modal hidden">
+        <div class="modal-content legal-modal-content">
+            <div class="modal-header">
+                <h2 data-i18n="privacy_title">Política de Privacidad</h2>
+                <button onclick="closePrivacyModal()" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p data-i18n="privacy_content"></p>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closePrivacyModal()" class="btn btn-secondary" data-i18n="common_close">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    </div>
+    </div>
+
+    <!-- Modal de Desarrollador -->
+    <div id="developer-modal" class="modal hidden">
+        <div class="modal-content legal-modal-content">
+            <div class="modal-header">
+                <h2 data-i18n="dev_title">Información del Desarrollador</h2>
+                <button onclick="closeDeveloperModal()" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <p data-i18n="dev_content" style="margin-bottom: 20px; text-align: justify;"></p>
+                <a href="https://www.linkedin.com/in/horacio-deidda-5687a3122/" target="_blank" class="btn btn-primary"
+                    style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <i class="fab fa-linkedin"></i> LinkedIn Profile
+                </a>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeDeveloperModal()" class="btn btn-secondary"
+                    data-i18n="common_close">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor invisible para impresión -->
+    <div id="print-section"></div>
+
+    <script src="data/annexes.js"></script>
+    <script src="data/translations.js?v=1.1"></script>
+    <script src="app.js?v=1.2"></script>
+</body>
+
+</html>
